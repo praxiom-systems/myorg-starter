@@ -1,6 +1,6 @@
 {
-  "canonical_sha": "93781e65619d519271e631104fc65771a7a18069",
-  "generated_at": "2026-11-25T02:31:03+00:00",
+  "canonical_sha": "2073f99d12a5173f0ffec9ed045d003c0cf42f36",
+  "generated_at": "2026-12-07T16:30:21+00:00",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -96,11 +96,11 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/band-aid-patterns.json",
-      "sha256": "410af86fc948c43396d73a40563d9ddd76113b488db3eb9766329118b4eb72d9"
+      "sha256": "98da35478751838e1b6be61c4f5c25321505a14f6e574e6c4dbb9f514ebe23d9"
     },
     {
       "path": "plugins/myorg-starter/hooks/band-aid-patterns.toml",
-      "sha256": "2267615d8840503d5ae69132609d919a016ec68dd0e0a02659670c190036a4cf"
+      "sha256": "e386c5ccac33893e12a7bac39927412dcf3f928758ddd8e67af695ae1ef00744"
     },
     {
       "path": "plugins/myorg-starter/hooks/bash-patterns.darwin.json",
@@ -220,7 +220,7 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/validate-edit.py",
-      "sha256": "442a8f9fed72a11ad0b3764613586d7c0393f7f750603e7c31dc34a64f8b990f"
+      "sha256": "3b3c12cbb84cfd213bac8e050295de86951d02f4d16153f1744bc62c49205cac"
     },
     {
       "path": "plugins/myorg-starter/hooks/validate-edit.sh",
@@ -256,7 +256,7 @@
     },
     {
       "path": "standards/prefer-root-cause-fixes.md",
-      "sha256": "2ceb9515c1d176934b32518a73ce495f60e9e146278bebb1e1ada0b5f8f1c4ea"
+      "sha256": "d7ea617bb8375531bec3ea2457d97124efbe4680a9401e797362aa877e719a58"
     },
     {
       "path": "standards/silent-failure.md",

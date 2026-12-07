@@ -1,6 +1,6 @@
 {
-  "canonical_sha": "93781e65619d519271e631104fc65771a7a18069",
-  "generated_at": "2026-11-25T02:31:03+00:00",
+  "canonical_sha": "11ff4654838c52ba4eadd39bd0131af72c82ff26",
+  "generated_at": "2026-12-07T16:29:57+00:00",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",

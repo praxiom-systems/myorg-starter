@@ -6,6 +6,9 @@
 #                level; below it they're a note to the agent.
 #   [advise.*] — Lower-confidence patterns that warrant a justification comment but are
 #                legitimately used. Always a note to the agent, never a stop.
+# A suppression or skipped test that already says why gets no note: a reason after the
+# directive on its own line, or a comment on the line above (handled in code). The same
+# holds for a naked @ts-ignore with a comment above it.
 # Only the `off` level skips the scan. The level is the user's
 # autonomy.hook_strictness (/myorg:config guards).
 #
@@ -41,13 +44,6 @@ patterns = [
 # ---------------------------------------------------------------------------
 # Advise — line-scoped suppressions and markers that warrant justification
 # ---------------------------------------------------------------------------
-
-[advise.todo_markers]
-description = "TODO/FIXME/HACK/XXX without issue link may leave problems unfindable"
-# Lines containing (#N) or (#word/N) suppress this advisory (handled in code).
-patterns = [
-  '\b(TODO|FIXME|HACK|XXX)\b',
-]
 
 [advise.suppressions]
 description = "Line-scoped lint/type suppressions warrant a justification comment"

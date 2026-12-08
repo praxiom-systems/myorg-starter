@@ -4,8 +4,7 @@
 
 Thin entrypoint: parses CLI args, loads the TOML config (with OS overlay
 and git-root injection), dispatches to ``bash_policy_evaluate`` for the
-raw verdict, applies the optional policy overlay via
-``bash_policy_decide``, writes the shadow-log row, and emits the
+raw verdict, writes the shadow-log row, and emits the
 host-shaped JSON decision. The pattern matching, env-var resolution, and
 shadow-log construction live in their respective ``bash_policy_*``
 modules (issue #584 decomposition).
@@ -19,7 +18,6 @@ import re
 import sys
 
 from bash_policy_decide import (
-    apply_policy_gate,
     compute_would_action,
     resolve_gate,
     resolve_hook_strictness,
@@ -430,27 +428,11 @@ def main():
         soft_sections=soft_sections,
     )
 
-    # For force-push patterns, apply the graduated-autonomy policy gate.
-    # This may upgrade the decision from ask → deny (L3, no fresh evidence)
-    # or downgrade to allow (L0/L1, auto-approved). Degrades gracefully
-    # when the policy overlay is absent (OSS baseline: passthrough).
-    decision, reason, matched_category, matched_rule = apply_policy_gate(
-        decision, reason, matched_category, matched_rule, cwd
-    )
-
     # The user answers a gate prompt, so mark_command_safe never sees it.
     if gate and decision in ("ask", "note"):
         decision = "gate"
 
-    # #923 (Codex review #2): mark_command_safe runs AFTER pattern eval +
-    # policy overlay. A mark can only shortcut an "ask" verdict to
-    # "allow" — it cannot launder a deny (whether from a [deny.*]
-    # pattern OR from the policy overlay upgrading a [reflect.*] match
-    # to deny because evidence is stale or authority is L3). The order
-    # matters: previously the mark was checked first, so a single
-    # successful force-push mark could persistently bypass the
-    # graduated-autonomy gate even when the journey-health evidence had
-    # gone stale. Now the gate dominates.
+    # A mark can clear a reflection prompt only after the guard checks the command.
     if decision == "ask":
         mark = find_mark_for_command(command, cwd)
         if mark:

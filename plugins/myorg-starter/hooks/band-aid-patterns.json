@@ -21,12 +21,6 @@
     "@pytest\\.mark\\.(skip|xfail|skipif)\\b",
     "@unittest\\.skip\\b"
    ]
-  },
-  "todo_markers": {
-   "description": "TODO/FIXME/HACK/XXX without issue link may leave problems unfindable",
-   "patterns": [
-    "\\b(TODO|FIXME|HACK|XXX)\\b"
-   ]
   }
  },
  "deny": {

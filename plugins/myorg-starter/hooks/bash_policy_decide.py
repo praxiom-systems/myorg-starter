@@ -1,11 +1,6 @@
 """Decision-policy slice for the bash validator.
 
-Owns the *decide* slice: resolving the operator's ``hook_strictness``
-selection (env var or .myorg/config.yaml), computing the
-counterfactual ``would_action`` for the shadow log, and routing the
-raw verdict through the optional ``_policy_overlay`` (graduated-
-autonomy gate). Kept distinct from ``bash_policy_evaluate`` so the
-pure pattern-matching code has no env-var or overlay coupling.
+Resolves guard settings and computes the counterfactual verdict for the shadow log.
 
 The lever is the guard level, the user's ``autonomy.hook_strictness`` (#1178):
 the repo's gitignored ``.myorg/config.local.yaml``, then the user's
@@ -18,24 +13,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-try:
-    from _policy_overlay import apply_policy_gate  # type: ignore[import-not-found]
-except ImportError:
-    def apply_policy_gate(  # noqa: D401
-        decision: str,
-        reason: str,
-        matched_category: str,
-        matched_rule: str | None,
-        cwd: str,
-    ) -> tuple[str, str, str, str | None]:
-        """Public starter: policy overlay not present; passthrough."""
-        return decision, reason, matched_category, matched_rule
-
 
 # Guard levels, strictest first (#1089). ``relaxed`` is the default whenever
 # nothing valid is set (#1178): no settings file, an unreadable one, or an
@@ -57,7 +35,6 @@ __all__ = [
     "GATES",
     "LEVELS",
     "PROFILES",
-    "apply_policy_gate",
     "compute_would_action",
     "read_autonomy_key",
     "read_level_from_text",

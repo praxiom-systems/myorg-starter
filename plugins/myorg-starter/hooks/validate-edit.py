@@ -58,9 +58,70 @@ _SKIP_EXACT_BASENAMES: frozenset[str] = frozenset([
     "bash-patterns.toml",
 ])
 
-# TODO suppression: if a TODO/FIXME/HACK/XXX line also contains (#NNN),
-# suppress the advisory for that line.
-_ISSUE_LINK_RE = re.compile(r'\(#\d+\)')
+# A suppression that already says why is not a band-aid, so it gets no note.
+# The reason counts when it is on the suppression's own line or in a comment
+# on the line above. In live sessions half the notes fired on edits that had
+# one (map study #1198, H82), and the agent rightly changed nothing.
+_REASON_SECTIONS: frozenset[str] = frozenset([
+    "advise.suppressions",
+    "advise.test_skips",
+    "deny.ts_ignore_naked",
+])
+_COMMENT_LINE_RE = re.compile(r'^\s*(?://+|#+|/\*+|\*+|--|<!--)\s*(.*)$')
+# After a directive that takes a rule list (noqa, eslint-disable-next-line,
+# pylint: disable), the reason starts at one of these.
+_REASON_SEP_RE = re.compile(r'\s--\s|\s-\s|//|#|;')
+_WORD_RE = re.compile(r'[A-Za-z]{2,}')
+
+
+def _says_why(text: str) -> bool:
+    """Two words or more: enough to be a reason, not a rule code."""
+    return len(_WORD_RE.findall(text)) >= 2
+
+
+def _trailing_comment(text: str, token: str) -> str:
+    """The text of a comment that starts with token outside a string, or ""."""
+    quote = ""
+    i = 0
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if c == "\\":
+                i += 2
+                continue
+            if c == quote:
+                quote = ""
+        elif c in "'\"`":
+            quote = c
+        elif text.startswith(token, i):
+            return text[i + len(token):]
+        i += 1
+    return ""
+
+
+def _skip_reason_on_line(rest: str, directive: str) -> bool:
+    """A skipped test is code, so its title and body are not reasons.
+
+    The reason is the skip's own argument where the framework has one
+    (pytest's reason=, unittest's message), or a comment after the code.
+    """
+    if "pytest" in directive:
+        return "reason=" in rest or _says_why(_trailing_comment(rest, "#"))
+    if "unittest" in directive:
+        return _says_why(rest)
+    return _says_why(_trailing_comment(rest, "//"))
+
+
+def _reason_on_line(line: str, match: re.Match, section: str) -> bool:
+    """True when the matched line carries its own reason after the directive."""
+    rest = line[match.end():]
+    if section == "advise.test_skips":
+        return _skip_reason_on_line(rest, match.group(0))
+    if "@ts-" in match.group(0):
+        # TypeScript directives take no rule list: what follows is the reason.
+        return _says_why(rest)
+    sep = _REASON_SEP_RE.search(rest)
+    return sep is not None and _says_why(rest[sep.end():])
 
 # Test file extensions that trigger the test_skips section skip.
 _TEST_FILENAME_RE = re.compile(r'\.(test|spec)\.')
@@ -321,12 +382,43 @@ def _scan_lines(
     seen_deny: set[str] = set()
     seen_advise: set[str] = set()
 
-    for line in lines:
+    def is_pattern_line(text: str) -> bool:
+        return any(p.regex.search(text) for p in deny) or any(p.regex.search(text) for p in advise)
+
+    def reason_above(position: int, stripped: str) -> bool:
+        """True when a comment that says why sits on the line above.
+
+        The line above is read from the post-edit text when the hook has it,
+        and every place the added line occurs there must have one. Without
+        that text it is the added line before this one.
+        """
+        if new_content_lines:
+            content = [l.rstrip("\n\r") for l in new_content_lines]
+            above = [content[i - 1] if i > 0 else "" for i, l in enumerate(content) if l == stripped]
+        else:
+            above = [lines[position - 1].rstrip("\n\r")] if position > 0 else []
+        if not above:
+            return False
+        for prev in above:
+            m = _COMMENT_LINE_RE.match(prev)
+            if m is None or not _says_why(m.group(1)) or is_pattern_line(prev):
+                return False
+        return True
+
+    def has_reason(position: int, stripped: str, match: re.Match, section: str) -> bool:
+        if section not in _REASON_SECTIONS:
+            return False
+        return _reason_on_line(stripped, match, section) or reason_above(position, stripped)
+
+    for position, line in enumerate(lines):
         stripped = line.rstrip("\n\r")
 
         # Check deny patterns
         for p in deny:
-            if p.section not in seen_deny and p.regex.search(stripped):
+            if p.section in seen_deny:
+                continue
+            m = p.regex.search(stripped)
+            if m and not has_reason(position, stripped, m, p.section):
                 seen_deny.add(p.section)
                 result.deny_hits.append(SectionHit(
                     section=p.section,
@@ -339,9 +431,9 @@ def _scan_lines(
                 # Skip test_skips section for test files
                 if is_test_file and p.section == "advise.test_skips":
                     continue
-                if p.regex.search(stripped):
-                    # TODO suppression: todo_markers with issue link are suppressed
-                    if p.section == "advise.todo_markers" and _ISSUE_LINK_RE.search(stripped):
+                m = p.regex.search(stripped)
+                if m:
+                    if has_reason(position, stripped, m, p.section):
                         continue
                     seen_advise.add(p.section)
                     result.advise_hits.append(SectionHit(
@@ -448,8 +540,8 @@ def _build_reason(result: ScanResult, level: str = "guarded") -> tuple[str, str]
 
 NOTE_TEMPLATE = """\
 getmyorg guard note: this edit adds a pattern that often hides a problem
-instead of fixing it. If it's deliberate, add a short comment saying why
-(and an issue link for a TODO). Otherwise, fix the cause.
+instead of fixing it. If it's deliberate, say why in a comment on that line
+or the line above. Otherwise, fix the cause.
 
 {reason}
 """

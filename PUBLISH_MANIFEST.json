@@ -1,6 +1,6 @@
 {
-  "canonical_sha": "11ff4654838c52ba4eadd39bd0131af72c82ff26",
-  "generated_at": "2026-12-07T16:29:57+00:00",
+  "canonical_sha": "08cba685be60b9de0c6a47db9c33a17157aa917b",
+  "generated_at": "2026-12-08T02:21:47+00:00",
   "files": [
     {
       "path": ".agents/plugins/marketplace.json",
@@ -96,11 +96,11 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/band-aid-patterns.json",
-      "sha256": "410af86fc948c43396d73a40563d9ddd76113b488db3eb9766329118b4eb72d9"
+      "sha256": "98da35478751838e1b6be61c4f5c25321505a14f6e574e6c4dbb9f514ebe23d9"
     },
     {
       "path": "plugins/myorg-starter/hooks/band-aid-patterns.toml",
-      "sha256": "2267615d8840503d5ae69132609d919a016ec68dd0e0a02659670c190036a4cf"
+      "sha256": "e386c5ccac33893e12a7bac39927412dcf3f928758ddd8e67af695ae1ef00744"
     },
     {
       "path": "plugins/myorg-starter/hooks/bash-patterns.darwin.json",
@@ -112,7 +112,7 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/bash-patterns.json",
-      "sha256": "7cd2e1512a74eff5e4ea23b50db15730bbba3ddba426d075298f0f82bbd82686"
+      "sha256": "84cfad79582b495cb37266645e0016f5a821efe56996d24e8ddedabe8a4c90b3"
     },
     {
       "path": "plugins/myorg-starter/hooks/bash-patterns.linux.json",
@@ -124,7 +124,7 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/bash-patterns.toml",
-      "sha256": "c44ebe6c29ab85003c87ba689a93b4e380e3298329cb4939e1a4b3f8fc08ab08"
+      "sha256": "3728fbae1a0fd29eab7706d937a7c100c6e283d2417e1124635265f96ca5c193"
     },
     {
       "path": "plugins/myorg-starter/hooks/bash-patterns.windows.json",
@@ -140,7 +140,7 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/bash_policy_decide.py",
-      "sha256": "56735b70cd67323cde1363afb26f2a54f830f69e11dd239d7fa1d94f531a66f0"
+      "sha256": "512ecb9ebbc6aab085db8616bd86d6eb616882274bbb24b23c158bca31905fd0"
     },
     {
       "path": "plugins/myorg-starter/hooks/bash_policy_evaluate.py",
@@ -212,7 +212,7 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/validate-bash.py",
-      "sha256": "47378ea0238a0ea2ba149693b735117f1bae067f248094e6a33729ad484cc88c"
+      "sha256": "ad08d03a024114b7adccb341fbd9ebca8028c674b9e4908a8726b05a645e0954"
     },
     {
       "path": "plugins/myorg-starter/hooks/validate-bash.sh",
@@ -220,7 +220,7 @@
     },
     {
       "path": "plugins/myorg-starter/hooks/validate-edit.py",
-      "sha256": "442a8f9fed72a11ad0b3764613586d7c0393f7f750603e7c31dc34a64f8b990f"
+      "sha256": "3b3c12cbb84cfd213bac8e050295de86951d02f4d16153f1744bc62c49205cac"
     },
     {
       "path": "plugins/myorg-starter/hooks/validate-edit.sh",
@@ -256,7 +256,7 @@
     },
     {
       "path": "standards/prefer-root-cause-fixes.md",
-      "sha256": "2ceb9515c1d176934b32518a73ce495f60e9e146278bebb1e1ada0b5f8f1c4ea"
+      "sha256": "d7ea617bb8375531bec3ea2457d97124efbe4680a9401e797362aa877e719a58"
     },
     {
       "path": "standards/silent-failure.md",
